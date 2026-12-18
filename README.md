@@ -88,6 +88,13 @@ The **Client** / **Trainer** shortcuts on `/sign-in` sign in as Ada and Amara (h
 3. Run `npm run db:migrate` once against the branch you deploy.
 4. In Neon: add your domain as an Auth trusted domain (`neon neon-auth domain add https://your-domain`), switch Google sign-in to your own OAuth client, and configure custom SMTP for auth emails.
 
+### Or deploy to Vercel
+
+1. Import the repo (Next.js preset, defaults as they are).
+2. Add these environment variables: `DATABASE_URL`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET`, `NEON_REALTIME_SECRET`, and `NEXT_PUBLIC_NEON_REALTIME_URL` with the actual `wss://` address (Vercel doesn't expand `$NEON_REALTIME_URL`). Redeploy after changing any of them.
+3. `NEXT_PUBLIC_APP_URL` is optional: without it the site uses its Vercel production domain. Set `DEMO_LOGIN=off` to hide the demo sign-in buttons.
+4. Sign-in fails with "Invalid origin" until the domain is trusted: `neon neon-auth domain add https://your-app.vercel.app`.
+
 ## 5. Verification checklist
 
 - [x] Sign up, onboarding, sign out, sign in, wrong-password message, session survives reload, protected routes redirect.

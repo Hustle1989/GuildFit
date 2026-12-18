@@ -1,10 +1,11 @@
 import type { MetadataRoute } from "next";
+import { appUrl } from "@/lib/app-url";
 import { listPrograms, listTrainers } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const base = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+  const base = appUrl();
   const [trainers, programs] = await Promise.all([listTrainers(), listPrograms()]);
   return [
     { url: base },

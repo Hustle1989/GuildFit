@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Caveat, Geist_Mono, Outfit } from "next/font/google";
+import { appUrl } from "@/lib/app-url";
 import { THEME_SCRIPT } from "@/lib/theme-script";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
@@ -13,7 +14,7 @@ const script = Caveat({ variable: "--font-script", subsets: ["latin"], weight: [
 const mono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(appUrl()),
   title: { default: "GuildFit: train with the best, anywhere", template: "%s · GuildFit" },
   description:
     "Elite personal trainers, step-by-step video programs and 1:1 coaching calls, all in one place and built around your schedule.",
