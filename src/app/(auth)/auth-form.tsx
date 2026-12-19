@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
 import { useFormStatus } from "react-dom";
 import { ArrowRight, CircleAlert, Dumbbell, Loader2, User } from "lucide-react";
@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth/client";
+import { authErrorMessage, type AuthError } from "@/lib/auth/errors";
 import { demoSignInAction, signInAction, signUpAction, type AuthFormState } from "./actions";
 
 export function AuthForm({ mode, demoLogin, notice }: { mode: "sign-in" | "sign-up"; demoLogin: boolean; notice?: string }) {
@@ -16,11 +17,23 @@ export function AuthForm({ mode, demoLogin, notice }: { mode: "sign-in" | "sign-
   const [google, setGoogle] = useState<"idle" | "pending" | string>("idle");
   const error = state.error ?? (google !== "idle" && google !== "pending" ? google : notice);
 
+  // Coming back from Google with the browser's Back button can restore this page mid-spinner.
+  useEffect(() => {
+    const reset = (event: PageTransitionEvent) => event.persisted && setGoogle("idle");
+    window.addEventListener("pageshow", reset);
+    return () => window.removeEventListener("pageshow", reset);
+  }, []);
+
   async function continueWithGoogle() {
     setGoogle("pending");
-    // Neon Auth sends the user to Google, then back here; proxy.ts finishes the hand-off.
-    const { error } = await authClient.signIn.social({ provider: "google", callbackURL: `${window.location.origin}/onboarding` });
-    if (error) setGoogle(error.message ?? "Google sign-in failed. Try again.");
+    try {
+      // Neon Auth sends the user to Google, then back here; proxy.ts finishes the hand-off.
+      const { error } = await authClient.signIn.social({ provider: "google", callbackURL: `${window.location.origin}/onboarding` });
+      if (error) setGoogle(authErrorMessage(error));
+    } catch (error) {
+      // The Neon client throws on rejected requests instead of returning `error`.
+      setGoogle(authErrorMessage(error as AuthError));
+    }
   }
 
   return (

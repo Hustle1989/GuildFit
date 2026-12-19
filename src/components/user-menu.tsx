@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { CreditCard, LayoutGrid, Loader2, LogOut, Settings } from "lucide-react";
+import { toast } from "sonner";
 import { UserAvatar } from "@/components/shared";
 import { authClient } from "@/lib/auth/client";
 import { cn } from "@/lib/utils";
@@ -14,7 +15,14 @@ export function useSignOut() {
   const [pending, setPending] = useState(false);
   async function signOut() {
     setPending(true);
-    await authClient.signOut();
+    try {
+      const { error } = await authClient.signOut();
+      if (error) throw error;
+    } catch {
+      setPending(false);
+      toast.error("Couldn't sign you out. Check your connection and try again.");
+      return;
+    }
     // A full page load on purpose: it drops every signed-in client state, including Realtime subscriptions.
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign("/");
